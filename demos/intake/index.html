@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake to case file demo | Kellye Richards</title>
+<meta name="description" content="A demo of an intake form that automatically writes a formatted case file with referrals and next steps. Built by Kellye Richards. All data is fictional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17262B; --muted:#55666B; --line:#D6DEDC; --bg:#F1F5F4; --card:#FFFFFF;
+  --pine:#1F6F66; --pine-dark:#14504A; --pine-soft:#E1EFEC; --amber-soft:#FFF1CC; --rose:#B3362F;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #2B8FD6;outline-offset:2px}
+.nowrap{white-space:nowrap}
+.sr{position:absolute;left:-9999px}
+
+.demo{background:var(--ink);color:#fff;font-size:14px;padding:8px 16px}
+.demo a{color:#BFE6DF}
+
+header.top{padding:20px 16px 8px;max-width:1200px;margin:0 auto}
+.brand{font-family:Bitter,serif;font-weight:700;font-size:20px;color:var(--pine-dark)}
+header.top h1{font-size:28px;margin-top:12px}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;max-width:1200px;margin:0 auto}
+
+/* form */
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.form-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.form-head h2{font-size:20px}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{font-family:Bitter,serif;font-weight:700;font-size:16px;color:var(--pine-dark);margin-bottom:10px;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+label.f{display:block;font-size:14px;font-weight:600}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:400}
+textarea{min-height:76px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.check{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:15px;cursor:pointer}
+.check:has(input:checked){border-color:var(--pine);background:var(--pine-soft)}
+.check input{accent-color:var(--pine);width:18px;height:18px;flex:none}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px}
+.consent input{accent-color:var(--pine);width:18px;height:18px;margin-top:2px;flex:none}
+.err{color:var(--rose);font-size:14px;margin-top:10px;min-height:1em}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--pine);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--pine-dark)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#F7FAF9}
+
+/* output */
+.out{min-width:0}
+.placeholder{border:2px dashed var(--line);border-radius:14px;padding:32px 20px;color:var(--muted);text-align:center;background:rgba(255,255,255,.5)}
+.placeholder h2{font-size:18px;color:var(--ink);margin-bottom:6px}
+.working{display:flex;flex-direction:column;gap:8px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.working li{color:var(--muted)}
+.working li.done{color:var(--ink)}
+.working li.done::marker{color:var(--pine)}
+.doc-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.doc-tools .saved{font-size:14px;color:var(--pine-dark);font-weight:600}
+
+/* the generated document: looks like a page */
+.page{background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 12px 28px -18px rgba(23,38,43,.45);padding:28px 24px;font-size:15px}
+.page-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:12px}
+.page-head h2{font-size:24px}
+.page-head .org{font-size:13px;color:var(--muted)}
+.case-id{text-align:right;font-size:13px;color:var(--muted)}
+.case-id strong{display:block;font-family:Bitter,serif;font-size:18px;color:var(--ink)}
+.page h3{font-size:15px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px;margin:0}
+.kv dt{font-size:12px;color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.page p{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--amber-soft);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600}
+table.ref{width:100%;border-collapse:collapse}
+table.ref th,table.ref td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+table.ref th{font-size:12px;color:var(--muted);font-weight:600}
+ol.next{margin:0;padding-left:20px}
+ol.next li{margin-bottom:6px}
+ol.next .due{color:var(--muted);font-size:13px;white-space:nowrap}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;font-size:12px;color:var(--muted)}
+.sign div{border-top:1px solid var(--ink);padding-top:4px}
+.reveal{animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media (max-width:639px){
+  .case-id{text-align:left}
+  table.ref thead{position:absolute;left:-9999px}
+  table.ref tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.ref td{display:block;border:0;padding:2px 0}
+  table.ref td:first-child{font-size:12px;color:var(--muted)}
+}
+@media (min-width:640px){ .row.two{grid-template-columns:1fr 1fr} .page{padding:40px 44px} }
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;padding:16px 24px 48px}
+  header.top{padding:24px 24px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  .demo,header.top,form,.doc-tools{display:none!important}
+  body{background:#fff}
+  .layout{display:block;padding:0}
+  .page{border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="demo" role="note">Demo with fictional data. Nothing you type is saved or sent anywhere. Built by <a class="nowrap" href="https://github.com/KellyeRichards/portfolio">Kellye Richards</a>.</div>
+
+<header class="top">
+  <div class="brand">Ridgeline Works</div>
+  <h1>New participant intake</h1>
+  <p>Fill out the needs assessment and the case file writes itself, with referrals matched to each barrier and next steps already dated.</p>
+</header>
+
+<div class="layout">
+  <form id="f" novalidate>
+    <div class="form-head">
+      <h2>Needs assessment</h2>
+      <button type="button" class="btn ghost" id="sample">Fill with sample answers</button>
+    </div>
+
+    <fieldset>
+      <legend>About the participant</legend>
+      <div class="row two">
+        <label class="f">First name<input name="first" autocomplete="off" required></label>
+        <label class="f">Last name<input name="last" autocomplete="off" required></label>
+      </div>
+      <div class="row two" style="margin-top:12px">
+        <label class="f">Phone<input name="phone" inputmode="tel" placeholder="(555) 010-0000" autocomplete="off"></label>
+        <label class="f">Best way to reach them
+          <select name="contact"><option>Text message</option><option>Phone call</option><option>Email</option></select>
+        </label>
+      </div>
+      <div class="row two" style="margin-top:12px">
+        <label class="f">County
+          <select name="county"><option>Ridgeline</option><option>Cedar Valley</option><option>Hillside</option><option>Maple Fork</option></select>
+        </label>
+        <label class="f">People in household<input name="household" type="number" min="1" max="12" value="1"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What's getting in the way of work?</legend>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="barrier" value="transport">Transportation</label>
+        <label class="check"><input type="checkbox" name="barrier" value="childcare">Childcare</label>
+        <label class="check"><input type="checkbox" name="barrier" value="housing">Housing</label>
+        <label class="check"><input type="checkbox" name="barrier" value="health">Health or medical</label>
+        <label class="check"><input type="checkbox" name="barrier" value="internet">No internet or device</label>
+        <label class="check"><input type="checkbox" name="barrier" value="ged">No diploma or GED</label>
+        <label class="check"><input type="checkbox" name="barrier" value="id">Missing ID documents</label>
+        <label class="check"><input type="checkbox" name="barrier" value="clothes">Work clothes or tools</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Goals</legend>
+      <div class="row two">
+        <label class="f">Kind of work they want
+          <select name="field"><option>Food service</option><option>Office and admin</option><option>Warehouse and logistics</option><option>Healthcare support</option><option>Retail</option><option>Not sure yet</option></select>
+        </label>
+        <label class="f">Hours they can work
+          <select name="hours"><option>Mornings</option><option>Afternoons</option><option>Full days</option><option>Flexible</option></select>
+        </label>
+      </div>
+      <label class="f" style="margin-top:12px">In their own words, what would a good job look like?<textarea name="goal"></textarea></label>
+    </fieldset>
+
+    <label class="consent"><input type="checkbox" name="consent">The participant agreed to share this information with program staff and referral partners.</label>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="submit">Create case file</button>
+      <button class="btn ghost" type="reset" id="clear">Clear form</button>
+    </div>
+  </form>
+
+  <section class="out" id="out" aria-live="polite">
+    <div class="placeholder">
+      <h2>The case file appears here</h2>
+      <p>Tap "Fill with sample answers" to see it in a few seconds, or fill out the form yourself.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const REFS={
+  transport:["Transportation","Ridgeline Transit fare card program","Apply with ID at the transit office. Covers 60 days of rides."],
+  childcare:["Childcare","Little Oaks Childcare Assistance","Help paying for care while in training. Needs proof of enrollment."],
+  housing:["Housing","County Housing Help Desk","Rent and utility help, plus a housing navigator."],
+  health:["Health","Community Health Clinic","Sliding-scale visits. Ask about the work-readiness checkup."],
+  internet:["Internet or device","Public library hotspot and laptop lending","Two-week loans, renewable during training."],
+  ged:["Education","Adult Education Center","Free GED classes, mornings or evenings."],
+  id:["ID documents","Vital Records voucher","Program covers the fee for a birth certificate or state ID."],
+  clothes:["Work clothes","Ridgeline Works clothing closet","Interview and work clothes, plus safety boots by request."]
+};
+const SAMPLE={first:"Andrea",last:"Mosley",phone:"(555) 010-4472",contact:"Text message",county:"Cedar Valley",household:3,barrier:["transport","childcare","internet"],field:"Healthcare support",hours:"Mornings",goal:"Something steady with set hours so I can get my kids to school. I'd like to work with older people someday.",consent:true};
+const $=s=>document.querySelector(s), f=$("#f");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+let counter=142;
+
+$("#sample").onclick=()=>{
+  for(const [k,v] of Object.entries(SAMPLE)){
+    if(k==="barrier"){f.querySelectorAll('[name=barrier]').forEach(c=>c.checked=v.includes(c.value))}
+    else if(k==="consent"){f.consent.checked=v}
+    else f[k].value=v;
+  }
+  $("#err").textContent="";
+};
+$("#clear").onclick=()=>{setTimeout(()=>{$("#out").innerHTML=`<div class="placeholder"><h2>The case file appears here</h2><p>Tap "Fill with sample answers" to see it in a few seconds, or fill out the form yourself.</p></div>`;$("#err").textContent=""},0)};
+
+f.onsubmit=e=>{
+  e.preventDefault();
+  const first=f.first.value.trim(), last=f.last.value.trim();
+  const missing=[!first&&"a first name",!last&&"a last name",!f.consent.checked&&"the participant's consent"].filter(Boolean);
+  const list=missing.length>2?missing.slice(0,-1).join(", ")+", and "+missing.at(-1):missing.join(" and ");
+  if(missing.length){$("#err").textContent=`Add ${list} to create the case file.`;(!first?f.first:!last?f.last:f.consent).focus();return}
+  $("#err").textContent="";
+  const data={first,last,phone:f.phone.value.trim()||"Not given",contact:f.contact.value,county:f.county.value,household:f.household.value||"1",
+    barriers:[...f.querySelectorAll('[name=barrier]:checked')].map(c=>c.value),field:f.field.value,hours:f.hours.value,goal:f.goal.value.trim()};
+  const steps=["Reading the intake answers","Matching referrals to each barrier","Scheduling next steps","Writing the case file"];
+  const out=$("#out");
+  out.innerHTML=`<ol class="working">${steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+  if(window.innerWidth<980||out.getBoundingClientRect().top<0) out.scrollIntoView({behavior:"smooth",block:"start"});
+  const lis=out.querySelectorAll("li"), quick=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  lis.forEach((li,i)=>setTimeout(()=>li.classList.add("done"),quick?0:(i+1)*350));
+  setTimeout(()=>render(data),quick?0:1600);
+};
+
+function render(d){
+  const id=`RW-${new Date().getFullYear()}-${String(counter++).padStart(4,"0")}`;
+  const refs=d.barriers.map(b=>REFS[b]);
+  const next=[
+    ["Welcome call by "+d.contact.toLowerCase(),2],
+    ["Orientation session",7],
+    ...refs.map((r,i)=>[`Follow up on ${r[1]}`,10+i*2]),
+    [`Worksite match in ${d.field.toLowerCase()}, ${d.hours.toLowerCase()}`,21],
+    ["30-day check-in",30]
+  ];
+  $("#out").innerHTML=`<div class="reveal">
+  <div class="doc-tools"><span class="saved">&#10003; Case file created and filed to ${esc(d.last)}, ${esc(d.first)}</span>
+  <button class="btn ghost" type="button" onclick="window.print()">Print or save as PDF</button></div>
+  <article class="page" aria-label="Generated case file">
+    <div class="page-head"><div><div class="org">Ridgeline Works job training program</div><h2>Participant case file</h2></div>
+    <div class="case-id">Case number<strong>${id}</strong>Opened ${fmt(new Date())}</div></div>
+    <h3>Participant</h3>
+    <dl class="kv"><div><dt>Name</dt><dd>${esc(d.first)} ${esc(d.last)}</dd></div><div><dt>Phone</dt><dd class="nowrap">${esc(d.phone)}</dd></div>
+    <div><dt>Contact by</dt><dd>${esc(d.contact)}</dd></div><div><dt>County</dt><dd>${esc(d.county)}</dd></div>
+    <div><dt>Household</dt><dd>${esc(d.household)} ${d.household==1?"person":"people"}</dd></div><div><dt>Work interest</dt><dd>${esc(d.field)}, ${esc(d.hours.toLowerCase())}</dd></div></dl>
+    <h3>Barriers to work</h3>
+    ${refs.length?`<div class="tags">${refs.map(r=>`<span class="tag">${r[0]}</span>`).join("")}</div>`:`<p>None reported at intake.</p>`}
+    ${refs.length?`<h3>Referrals</h3><table class="ref"><thead><tr><th scope="col">For</th><th scope="col">Referral</th><th scope="col">What to know</th></tr></thead><tbody>${refs.map(r=>`<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td>${r[2]}</td></tr>`).join("")}</tbody></table>`:""}
+    <h3>Participant's goal, in their words</h3>
+    <p>${d.goal?`&ldquo;${esc(d.goal)}&rdquo;`:"Not recorded at intake."}</p>
+    <h3>Next steps</h3>
+    <ol class="next">${next.map(n=>`<li>${esc(n[0])} <span class="due">by ${fmt(addDays(n[1]))}</span></li>`).join("")}</ol>
+    <div class="sign"><div>Participant signature</div><div>Case manager signature</div></div>
+  </article></div>`;
+}
+</script>
+</body>
+</html>
