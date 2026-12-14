@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Hub demo | Kellye Richards</title>
+<meta name="description" content="A working demo of a case management, time clock, and payroll attendance app for a job training program. Built by Kellye Richards. All people and data are fictional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17262B; --muted:#55666B; --line:#D6DEDC; --bg:#F1F5F4; --card:#FFFFFF;
+  --pine:#1F6F66; --pine-dark:#14504A; --pine-soft:#E1EFEC;
+  --amber:#B97A00; --amber-soft:#FFF1CC; --rose:#B3362F; --rose-soft:#FBE3E1;
+  --radius-lg:14px; --radius-sm:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.2;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2B8FD6;outline-offset:2px}
+.nowrap{white-space:nowrap}
+
+/* demo banner */
+.demo{background:var(--ink);color:#fff;font-size:14px;padding:8px 16px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.demo a{color:#BFE6DF}
+.demo button{background:transparent;border:1px solid #6E8388;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);min-height:calc(100vh - 40px)}
+.side{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.brand{font-family:Bitter,serif;font-weight:700;font-size:20px;color:var(--pine-dark)}
+.brand small{display:block;font-family:"Public Sans",sans-serif;font-weight:500;font-size:13px;color:var(--muted)}
+.who{font-size:14px;color:var(--muted);text-align:right}
+main{padding:8px 16px 96px;max-width:1100px;width:100%}
+.view{display:none}
+.view.on{display:block}
+.view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 0 16px;flex-wrap:wrap}
+.view-head h1{font-size:26px}
+.view-head p{margin:4px 0 0;color:var(--muted);font-size:15px}
+
+/* bottom tabs (mobile) */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);z-index:20}
+.tab{background:none;border:0;padding:10px 4px 12px;font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tab svg{width:22px;height:22px}
+.tab[aria-current=page]{color:var(--pine)}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--amber);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:0 6px;line-height:18px}
+.badge[hidden]{display:none}
+
+/* participants */
+.search{width:100%;max-width:420px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);font:inherit;background:var(--card)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.plist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.prow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit}
+.plist li:first-child .prow{border-top:0}
+.prow:hover{background:#F7FAF9}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--pine-dark);background:var(--pine-soft)}
+.pname{font-weight:700}
+.psite{font-size:14px;color:var(--muted)}
+.stage{display:flex;gap:3px;margin-top:6px;max-width:220px}
+.stage span{height:5px;flex:1;border-radius:3px;background:var(--line)}
+.stage span.done{background:var(--pine)}
+.stage-label{font-size:12px;color:var(--muted);margin-top:3px}
+.status{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.status.active{background:var(--pine-soft);color:var(--pine-dark)}
+.status.pending{background:var(--amber-soft);color:#7A5200}
+.status.exited{background:#ECEFEF;color:var(--muted)}
+.empty{padding:32px 16px;text-align:center;color:var(--muted)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(23,38,43,.45);z-index:30;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;z-index:31;background:var(--card);left:0;right:0;bottom:0;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 20px 32px;transform:translateY(100%);transition:transform .25s ease}
+.drawer.on{transform:none}
+.drawer-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.drawer h2{font-size:24px}
+.close{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:16px 0}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{margin:0;font-weight:600}
+.steps{list-style:none;padding:0;margin:8px 0 20px}
+.steps li{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--muted)}
+.steps li .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.steps li.done{color:var(--ink)}
+.steps li.done .dot{background:var(--pine);border-color:var(--pine);color:#fff}
+.steps li.now{color:var(--ink);font-weight:700}
+.steps li.now .dot{border-color:var(--pine)}
+h3{font-size:17px;margin:20px 0 8px}
+.notes{list-style:none;padding:0;margin:0}
+.notes li{border-left:3px solid var(--pine-soft);padding:4px 0 4px 12px;margin-bottom:10px;font-size:15px}
+.notes time{display:block;font-size:12px;color:var(--muted)}
+.btn{background:var(--pine);color:#fff;border:0;border-radius:var(--radius-sm);padding:10px 16px;font-weight:700}
+.btn:hover{background:var(--pine-dark)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#F7FAF9}
+.btn.reject{background:var(--card);color:var(--rose);border:1px solid #E7B9B5}
+.btn.reject:hover{background:var(--rose-soft)}
+.note-form{display:flex;gap:8px;margin-top:8px}
+.note-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font:inherit}
+
+/* time clock queue */
+.queue{display:grid;gap:12px}
+.punch{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:var(--radius-sm);padding:14px 16px;display:grid;grid-template-columns:1fr;gap:10px}
+.punch-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.punch-name{font-weight:700}
+.punch-meta{font-size:14px;color:var(--muted)}
+.punch-hours{font-family:Bitter,serif;font-weight:700;font-size:22px;white-space:nowrap}
+.gps{font-size:13px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.gps.ok{color:var(--pine-dark)}
+.gps.off{color:var(--rose)}
+.punch-actions{display:flex;gap:8px;flex-wrap:wrap}
+.punch.leaving{opacity:0;transform:translateX(24px);transition:all .3s ease}
+.rule{font-size:14px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px}
+
+/* payroll grid */
+.period{display:flex;align-items:center;gap:8px;font-weight:600}
+.gridwrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+thead th{font-size:13px;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+td.cell-new{animation:flash 1.6s ease}
+@keyframes flash{0%{background:var(--amber-soft)}100%{background:transparent}}
+td.total{font-weight:700}
+.legend{font-size:13px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+
+/* desktop */
+@media (min-width:900px){
+  .shell{grid-template-columns:240px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;gap:4px;background:var(--card);border-right:1px solid var(--line);padding:24px 16px}
+  .side .brand{margin:0 8px 24px}
+  .side .tab{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);font-size:15px}
+  .side .tab[aria-current=page]{background:var(--pine-soft)}
+  .side .badge{position:static;margin-left:auto}
+  .tabs{display:none}
+  .top .brand{display:none}
+  .top{padding:24px 32px 0;justify-content:flex-end}
+  main{padding:8px 32px 48px}
+  .view-head h1{font-size:30px}
+  .drawer{left:auto;top:0;bottom:0;width:440px;max-height:none;border-radius:0;transform:translateX(100%)}
+  .drawer.on{transform:none}
+  .punch{grid-template-columns:1fr auto;align-items:center}
+  .punch-top{align-items:center}
+  .toast{bottom:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" role="note">
+  <span>Demo with fictional people and data. Built by <a class="nowrap" href="https://github.com/KellyeRichards/portfolio">Kellye Richards</a>.</span>
+  <button type="button" id="reset">Reset demo</button>
+</div>
+
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">Ridgeline Works<small>Program Hub</small></div>
+    <!-- tabs cloned here by script -->
+  </nav>
+
+  <div>
+    <header class="top">
+      <div class="brand">Ridgeline Works<small>Program Hub</small></div>
+      <div class="who">Signed in as<br><strong>Case manager (demo)</strong></div>
+    </header>
+
+    <main>
+      <!-- Participants -->
+      <section class="view on" id="v-participants" aria-labelledby="h-participants">
+        <div class="view-head">
+          <div>
+            <h1 id="h-participants">Participants</h1>
+            <p id="p-count"></p>
+          </div>
+        </div>
+        <label for="q" class="nowrap" style="position:absolute;left:-9999px">Search participants</label>
+        <input id="q" class="search" type="search" placeholder="Search by name or worksite">
+        <div class="filters" role="group" aria-label="Filter by status">
+          <button class="chip" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="active" aria-pressed="false">Active</button>
+          <button class="chip" data-f="pending" aria-pressed="false">Referral in progress</button>
+          <button class="chip" data-f="exited" aria-pressed="false">Exited</button>
+        </div>
+        <ul class="plist" id="plist"></ul>
+      </section>
+
+      <!-- Time clock -->
+      <section class="view" id="v-clock" aria-labelledby="h-clock">
+        <div class="view-head">
+          <div>
+            <h1 id="h-clock">Time clock approvals</h1>
+            <p>Punches from participants' phones wait here until you approve them.</p>
+          </div>
+        </div>
+        <p class="rule">Punches only count once approved. Approved hours go straight into this week's attendance.</p>
+        <div class="queue" id="queue"></div>
+      </section>
+
+      <!-- Payroll -->
+      <section class="view" id="v-payroll" aria-labelledby="h-payroll">
+        <div class="view-head">
+          <div>
+            <h1 id="h-payroll">Weekly attendance</h1>
+            <p>Hours by day for active participants. Totals feed payroll.</p>
+          </div>
+          <div class="period nowrap">Week of Dec 7 to Dec 11</div>
+        </div>
+        <div class="gridwrap"><table id="grid" aria-describedby="legend"></table></div>
+        <p class="legend" id="legend">Demo pay rate: $12.00 an hour. A highlighted cell just received approved hours.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Main" id="tabs">
+  <button class="tab" data-v="participants" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.3 1.9 5 5.5"/></svg>
+    Participants
+  </button>
+  <button class="tab" data-v="clock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    Time clock
+    <span class="badge">0</span>
+  </button>
+  <button class="tab" data-v="payroll">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v17M14 4v17"/></svg>
+    Attendance
+  </button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-name" tabindex="-1"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const STEPS=["Referred","Intake","Orientation","Placed at worksite","Active"];
+const DAYS=["Mon","Tue","Wed","Thu","Fri"];
+const RATE=12;
+
+function seed(){return {
+  people:[
+    {id:1,name:"Dana Whitlock",site:"Maple Street Food Pantry",phone:"(555) 010-2231",status:"active",step:4,start:"Sep 15, 2026",hours:[6,6,0,6,0],notes:[["Dec 8","Supervisor says Dana is training a new volunteer on intake."],["Nov 20","Finished forklift safety module."]]},
+    {id:2,name:"Marcus Ellery",site:"Ridgeline Public Library",phone:"(555) 010-4417",status:"active",step:4,start:"Oct 6, 2026",hours:[5,5,5,0,0],notes:[["Dec 4","Asked about GED tutoring. Referred to adult ed."]]},
+    {id:3,name:"Tasha Brightwater",site:"Hillside Senior Center",phone:"(555) 010-7782",status:"active",step:4,start:"Aug 25, 2026",hours:[6,0,6,0,6],notes:[["Dec 1","Childcare gap on Tuesdays. Adjusted schedule."]]},
+    {id:4,name:"Luis Ocampo",site:"County Animal Shelter",phone:"(555) 010-3390",status:"active",step:4,start:"Nov 3, 2026",hours:[4,4,4,4,0],notes:[["Dec 9","Perfect attendance this month."]]},
+    {id:5,name:"Kendra Vail",site:"Not placed yet",phone:"(555) 010-6624",status:"pending",step:2,start:"Starts Dec 21",hours:[0,0,0,0,0],notes:[["Dec 10","Orientation booked for Dec 15."]]},
+    {id:6,name:"Jamal Pruitt",site:"Not placed yet",phone:"(555) 010-1185",status:"pending",step:1,start:"Referral Dec 9",hours:[0,0,0,0,0],notes:[["Dec 9","Referral received. Intake call scheduled."]]},
+    {id:7,name:"Holly Ashby",site:"Cedar Valley Thrift",phone:"(555) 010-5508",status:"pending",step:3,start:"Starts Dec 14",hours:[0,0,0,0,0],notes:[["Dec 11","Worksite agreement signed."]]},
+    {id:8,name:"Victor Quan",site:"Ridgeline Public Library",phone:"(555) 010-9043",status:"exited",step:4,start:"Exited Nov 21",hours:[0,0,0,0,0],notes:[["Nov 21","Hired full time by a local print shop."]]}
+  ],
+  queue:[
+    {pid:3,day:3,inT:"8:02 AM",outT:"2:05 PM",hrs:6,gps:true},
+    {pid:2,day:3,inT:"9:00 AM",outT:"2:01 PM",hrs:5,gps:true},
+    {pid:4,day:4,inT:"8:31 AM",outT:"12:34 PM",hrs:4,gps:true},
+    {pid:1,day:4,inT:"7:58 AM",outT:"1:59 PM",hrs:6,gps:false}
+  ]
+};}
+let S=seed(), filter="all", flash=null, lastFocus=null;
+const $=s=>document.querySelector(s);
+const initials=n=>n.split(" ").map(w=>w[0]).join("");
+const byId=id=>S.people.find(p=>p.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+function renderList(){
+  const q=$("#q").value.trim().toLowerCase();
+  const rows=S.people.filter(p=>(filter==="all"||p.status===filter)&&(!q||(p.name+" "+p.site).toLowerCase().includes(q)));
+  const act=S.people.filter(p=>p.status==="active").length, pend=S.people.filter(p=>p.status==="pending").length;
+  $("#p-count").textContent=`${act} active, ${pend} referrals in progress`;
+  const label={active:"Active",pending:"In progress",exited:"Exited"};
+  $("#plist").innerHTML=rows.length?rows.map(p=>`<li><button class="prow" data-id="${p.id}">
+    <span class="avatar" aria-hidden="true">${initials(p.name)}</span>
+    <span><span class="pname">${esc(p.name)}</span><br><span class="psite">${esc(p.site)}</span>
+      ${p.status==="pending"?`<span class="stage" aria-hidden="true">${STEPS.map((s,i)=>`<span class="${i<=p.step?"done":""}"></span>`).join("")}</span><span class="stage-label">Step ${p.step+1} of ${STEPS.length}: ${STEPS[p.step]}</span>`:""}
+    </span>
+    <span class="status ${p.status}">${label[p.status]}</span></button></li>`).join(""):`<li class="empty">No participants match "${esc(q)}". Try a first name or a worksite.</li>`;
+}
+
+function openDrawer(id){
+  const p=byId(id); lastFocus=document.activeElement;
+  const total=p.hours.reduce((a,b)=>a+b,0);
+  $("#drawer").innerHTML=`<div class="drawer-head"><div><h2 id="d-name">${esc(p.name)}</h2><div class="psite">${esc(p.site)}</div></div><button class="close" id="dclose">Close</button></div>
+  <dl class="facts"><div><dt>Phone</dt><dd class="nowrap">${p.phone}</dd></div><div><dt>Start</dt><dd>${p.start}</dd></div>
+  <div><dt>Hours this week</dt><dd>${total}</dd></div><div><dt>Est. pay this week</dt><dd>$${(total*RATE).toFixed(2)}</dd></div></dl>
+  <h3>Referral progress</h3><ol class="steps">${STEPS.map((s,i)=>`<li class="${i<p.step?"done":i===p.step?(p.status==="pending"?"now":"done"):""}"><span class="dot">${i<p.step||(i===p.step&&p.status!=="pending")?"&#10003;":i+1}</span>${s}</li>`).join("")}</ol>
+  ${p.status==="pending"?`<button class="btn" id="advance">Mark "${STEPS[p.step]}" complete</button>`:""}
+  <h3>Case notes</h3><ul class="notes" id="notes">${p.notes.map(n=>`<li><time>${n[0]}</time>${esc(n[1])}</li>`).join("")}</ul>
+  <form class="note-form" id="nform"><label for="ntext" style="position:absolute;left:-9999px">New case note</label><input id="ntext" placeholder="Add a case note" autocomplete="off"><button class="btn">Add note</button></form>`;
+  $("#scrim").classList.add("on"); $("#drawer").classList.add("on"); $("#drawer").focus();
+  $("#dclose").onclick=closeDrawer;
+  const adv=$("#advance"); if(adv) adv.onclick=()=>{p.step++; if(p.step>=4){p.step=4;p.status="active";p.site=p.site==="Not placed yet"?"Hillside Senior Center":p.site;toast(`${p.name} is now active`)} else toast(`${STEPS[p.step-1]} complete`); renderAll(); openDrawer(id)};
+  $("#nform").onsubmit=e=>{e.preventDefault();const v=$("#ntext").value.trim();if(!v)return;p.notes.unshift(["Today",v]);openDrawer(id);toast("Note added")};
+}
+function closeDrawer(){ $("#scrim").classList.remove("on"); $("#drawer").classList.remove("on"); if(lastFocus) lastFocus.focus(); }
+
+function renderQueue(){
+  document.querySelectorAll(".badge").forEach(b=>{b.textContent=S.queue.length;b.hidden=!S.queue.length});
+  $("#queue").innerHTML=S.queue.length?S.queue.map((q,i)=>{const p=byId(q.pid);return `<article class="punch" data-i="${i}">
+    <div><div class="punch-top"><div><div class="punch-name">${esc(p.name)}</div><div class="punch-meta">${DAYS[q.day]}, <span class="nowrap">${q.inT} to ${q.outT}</span> at ${esc(p.site)}</div></div><div class="punch-hours">${q.hrs} hrs</div></div>
+    <div class="gps ${q.gps?"ok":"off"}">${q.gps?"&#10003; Clocked in at the worksite":"&#9888; Clocked in away from the worksite. Check with the supervisor."}</div></div>
+    <div class="punch-actions"><button class="btn" data-act="ok" data-i="${i}">Approve</button><button class="btn reject" data-act="no" data-i="${i}">Reject</button></div></article>`}).join(""):`<p class="empty">All caught up. New punches show up here as participants clock out.</p>`;
+}
+
+function renderGrid(){
+  const act=S.people.filter(p=>p.status==="active");
+  const colTot=DAYS.map((_,d)=>act.reduce((a,p)=>a+p.hours[d],0));
+  const all=colTot.reduce((a,b)=>a+b,0);
+  $("#grid").innerHTML=`<caption style="position:absolute;left:-9999px">Hours by participant and day</caption><thead><tr><th scope="col">Participant</th>${DAYS.map(d=>`<th scope="col">${d}</th>`).join("")}<th scope="col">Hours</th><th scope="col">Est. pay</th></tr></thead>
+  <tbody>${act.map(p=>{const t=p.hours.reduce((a,b)=>a+b,0);return `<tr><td>${esc(p.name)}</td>${p.hours.map((h,d)=>`<td class="${flash&&flash.pid===p.id&&flash.day===d?"cell-new":""}">${h||"&ndash;"}</td>`).join("")}<td class="total">${t}</td><td>$${(t*RATE).toFixed(2)}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td>${colTot.map(c=>`<td>${c}</td>`).join("")}<td>${all}</td><td>$${(all*RATE).toFixed(2)}</td></tr></tfoot>`;
+}
+
+function renderAll(){renderList();renderQueue();renderGrid()}
+
+function show(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+
+/* clone tabs into desktop sidebar */
+$(".side").insertAdjacentHTML("beforeend",$("#tabs").innerHTML);
+document.addEventListener("click",e=>{
+  const tab=e.target.closest(".tab"); if(tab){show(tab.dataset.v);return}
+  const row=e.target.closest(".prow"); if(row){openDrawer(+row.dataset.id);return}
+  const chip=e.target.closest(".chip"); if(chip){filter=chip.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===chip));renderList();return}
+  const act=e.target.closest("[data-act]"); if(act){
+    const i=+act.dataset.i, q=S.queue[i], p=byId(q.pid), card=act.closest(".punch");
+    card.classList.add("leaving");
+    setTimeout(()=>{S.queue.splice(i,1);
+      if(act.dataset.act==="ok"){p.hours[q.day]+=q.hrs;flash={pid:p.id,day:q.day};toast(`Approved. ${q.hrs} hours added to ${p.name.split(" ")[0]}'s ${DAYS[q.day]}.`)}
+      else toast(`Rejected. ${p.name.split(" ")[0]}'s punch was not counted.`);
+      renderAll(); flash=null;},280);
+  }
+});
+$("#scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+$("#q").oninput=renderList;
+$("#reset").onclick=()=>{S=seed();filter="all";$("#q").value="";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f==="all"));closeDrawer();renderAll();show("participants");toast("Demo reset")};
+renderAll();
+</script>
+</body>
+</html>
