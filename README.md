@@ -6,6 +6,15 @@ I'm happy to walk through any of it on a screen share.
 
 [LinkedIn](https://www.linkedin.com/in/kellye-richards) | [kelltechky.com](https://kelltechky.com) | kellye.whitfill@gmail.com
 
+## Live demos
+
+All demos use fictional people and data, and work on phones and desktops.
+
+| Demo | What it shows | Added |
+| --- | --- | --- |
+| [Program Hub](https://kellyerichards.github.io/portfolio/demos/case-hub/) | Case management, time clock approvals, and a payroll attendance grid | Dec 2026 |
+| [Intake to case file](https://kellyerichards.github.io/portfolio/demos/intake/) | A needs assessment that writes a formatted case file with matched referrals and dated next steps | Dec 2026 |
+
 ---
 
 ## Program Hub: case management, time clock, and payroll attendance
@@ -39,6 +48,8 @@ I'm happy to walk through any of it on a screen share.
 ---
 
 ## Automated intake to case file
+
+**[Try the live demo](https://kellyerichards.github.io/portfolio/demos/intake/)** (fictional data)
 
 **Stack:** Google Forms, Google Apps Script, Google Docs, Google Drive
 
